@@ -1,0 +1,38 @@
+name: farmmanagement
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: farm_management
+      POSTGRES_USER: farm_user
+      POSTGRES_PASSWORD: ${FARM_DB_PASSWORD:?Set FARM_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "farm_user", "-d", "farm_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      DisableHttpsRedirection: "true"
+      ConnectionStrings__FarmDb: "Host=db;Port=5432;Database=farm_management;Username=farm_user"
+      FarmDbPassword: ${FARM_DB_PASSWORD:?Set FARM_DB_PASSWORD in .env}
+      FarmAdmin__Username: ${FARM_ADMIN_USER:-admin}
+      FarmAdmin__Password: ${FARM_ADMIN_PASSWORD:?Set FARM_ADMIN_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+    name: ${FARM_POSTGRES_VOLUME:-farmmanagement_postgres_data}
