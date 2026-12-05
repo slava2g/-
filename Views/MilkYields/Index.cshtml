@@ -1,0 +1,55 @@
+@model IReadOnlyList<FarmManagement.Models.MilkYieldListItem>
+
+@{
+    ViewData["Title"] = "Надої";
+}
+
+<h1>Надої</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Додати надій</a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p>У журналі ще немає записів про надої.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Номер бирки</th>
+                <th>Кличка</th>
+                <th>Обсяг, л</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in Model)
+            {
+                <tr>
+                    <td>@entry.MilkDate.ToString("dd.MM.yyyy")</td>
+                    <td>@entry.EarTag</td>
+                    <td>@entry.AnimalName</td>
+                    <td>@entry.Liters.ToString("0.00")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@entry.Id"
+                           class="btn btn-sm btn-outline-primary">
+                            Редагувати
+                        </a>
+
+                        <form asp-action="Delete" asp-route-id="@entry.Id"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('Видалити цей запис про надій?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Видалити
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

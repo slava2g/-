@@ -1,0 +1,41 @@
+@model FarmManagement.Models.FeedPurchaseForm
+
+@{
+    var id = (int?)ViewData["PurchaseId"];
+    var formAction = id.HasValue ? "EditPurchase" : "CreatePurchase";
+    var title = id.HasValue ? "Редагувати закупівлю корму" : "Записати закупівлю корму";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+<form asp-action="@formAction" asp-route-id="@id" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="FeedId" class="form-label">Корм</label>
+        <select asp-for="FeedId" asp-items="Model.Feeds" class="form-select">
+            <option value="">Оберіть корм</option>
+        </select>
+        <span asp-validation-for="FeedId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PurchasedOn" class="form-label">Дата закупівлі</label>
+        <input asp-for="PurchasedOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+        <span asp-validation-for="PurchasedOn" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Kilograms" class="form-label">Закуплено, кг</label>
+        <input asp-for="Kilograms" inputmode="decimal" class="form-control" />
+        <span asp-validation-for="Kilograms" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Cost" class="form-label">Вартість, грн</label>
+        <input asp-for="Cost" inputmode="decimal" class="form-control" />
+        <span asp-validation-for="Cost" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+</form>

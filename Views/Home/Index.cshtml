@@ -1,0 +1,122 @@
+@model FarmManagement.Models.FarmDashboard
+
+@{
+    ViewData["Title"] = "Головна";
+
+    var sections = new (string Controller, string Title, string Text)[]
+    {
+        ("Animals", "Тварини", "Корови, вівці, кози, свині"),
+        ("Flocks", "Птиця", "Стада курей, качок і гусей"),
+        ("MilkYields", "Надої", "Щоденні записи по кожній тварині"),
+        ("Eggs", "Яйця", "Журнал збору яєць по стадах"),
+        ("Wool", "Вовна", "Стрижка овець"),
+        ("Feeds", "Корми", "Довідник, склад і журнал витрат"),
+        ("VetRecords", "Ветеринарія", "Щеплення, огляди, лікування"),
+        ("Reports", "Звіти", "Підсумки за вибраний період")
+    };
+}
+
+<section class="bg-success text-white rounded-4 p-4 p-lg-5 mb-4">
+    <h1 class="display-5 fw-bold mb-4">Облік ферми</h1>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="MilkYields" asp-action="Create" class="btn btn-outline-light">
+            Записати надій
+        </a>
+        <a asp-controller="Eggs" asp-action="Create" class="btn btn-outline-light">
+            Записати збір яєць
+        </a>
+        <a asp-controller="Feeds" asp-action="Create" class="btn btn-outline-light">
+            Записати витрату корму
+        </a>
+    </div>
+</section>
+
+@if (Model is { } stats)
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 mb-4">
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Тварин у реєстрі</p>
+                    <strong class="fs-2">@stats.AnimalCount</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Птахів у стадах</p>
+                    <strong class="fs-2">@stats.BirdCount</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Надої цього місяця</p>
+                    <strong class="fs-2">@stats.MilkLiters.ToString("0.00") л</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Придатних яєць цього місяця</p>
+                    <strong class="fs-2">@stats.EggsCollected шт.</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Витрати кормів цього місяця</p>
+                    <strong class="fs-2">@stats.FeedKilograms.ToString("0.00") кг</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Вовна цього місяця</p>
+                    <strong class="fs-2">@stats.WoolKilograms.ToString("0.00") кг</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <a asp-controller="VetRecords" asp-action="Index"
+               class="card h-100 text-decoration-none text-body">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Ветеринарні заходи на найближчі 14 днів або прострочені</p>
+                    <strong class="fs-2">@stats.VetDueSoon</strong>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <p class="alert alert-warning">Показники ферми тимчасово недоступні.</p>
+}
+
+<nav class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4"
+     aria-label="Розділи ферми">
+    @foreach (var card in sections)
+    {
+        <div class="col">
+            <a asp-controller="@card.Controller" asp-action="Index"
+               class="card h-100 text-decoration-none text-body">
+                <div class="card-body">
+                    <h2 class="h5">@card.Title</h2>
+                    <p class="text-muted mb-0">@card.Text</p>
+                </div>
+            </a>
+        </div>
+    }
+</nav>

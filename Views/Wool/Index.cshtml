@@ -1,0 +1,81 @@
+@model FarmManagement.Models.WoolJournal
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Вовна";
+    var culture = CultureInfo.GetCultureInfo("uk-UA");
+}
+
+<h1>Вовна</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Записати стрижку</a>
+    @if (Model.AnimalId is not null)
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary">Усі записи</a>
+    }
+</div>
+
+@if (Model.Entries.Count == 0)
+{
+    <p>Записів про стрижки ще немає.</p>
+}
+else
+{
+    if (Model.AnimalId is not null)
+    {
+        <h2 class="h5">Стрижки вівці @(Model.Entries[0].EarTag)</h2>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Дата стрижки</th>
+                    <th scope="col">Номер бирки</th>
+                    <th scope="col">Кличка</th>
+                    <th scope="col" class="text-end">Вага вовни, кг</th>
+                    <th scope="col">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr>
+                        <td>@entry.ShornOn.ToString("dd.MM.yyyy", culture)</td>
+                        <td>
+                            @if (Model.AnimalId is null)
+                            {
+                                <a asp-action="Index" asp-route-animalId="@entry.AnimalId"
+                                   aria-label="Стрижки вівці @entry.EarTag">@entry.EarTag</a>
+                            }
+                            else
+                            {
+                                @entry.EarTag
+                            }
+                        </td>
+                        <td>@entry.AnimalName</td>
+                        <td class="text-end">@entry.WeightKg.ToString("0.00", culture)</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@entry.Id"
+                               class="btn btn-sm btn-outline-primary">Редагувати</a>
+
+                            <form asp-action="Delete" asp-route-id="@entry.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Видалити цей запис про стрижку?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="3">Разом</th>
+                    <td class="text-end fw-bold">@(Model.Entries.Sum(entry => entry.WeightKg).ToString("0.00", culture))</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}

@@ -1,0 +1,12 @@
+@model long
+
+<a asp-controller="Notifications" asp-action="Index" class="nav-link text-dark">
+    <span aria-hidden="true">🔔</span> Сповіщення
+    @if (Model > 0)
+    {
+        <span class="badge rounded-pill bg-success">
+            <span class="visually-hidden">Непрочитаних</span>
+            @Model
+        </span>
+    }
+</a>

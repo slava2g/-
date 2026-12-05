@@ -1,0 +1,78 @@
+@model FarmManagement.Models.AnimalForm
+
+@{
+    var animalId = (int?)ViewData["AnimalId"];
+    var formAction = animalId.HasValue ? "Edit" : "Create";
+    var title = animalId.HasValue ? "Редагувати тварину" : "Додати тварину";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+<form asp-action="@formAction" asp-route-id="@animalId" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="EarTag" class="form-label"></label>
+        <input asp-for="EarTag" class="form-control" />
+        <span asp-validation-for="EarTag" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BirthDate" class="form-label"></label>
+        <input asp-for="BirthDate" type="date" class="form-control" />
+        <span asp-validation-for="BirthDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SpeciesId" class="form-label"></label>
+        <select asp-for="SpeciesId" asp-items="Model.SpeciesOptions" class="form-select">
+            <option value="">Оберіть вид</option>
+        </select>
+        <span asp-validation-for="SpeciesId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BreedId" class="form-label"></label>
+        <select asp-for="BreedId" class="form-select">
+            <option value="">Оберіть породу</option>
+            @foreach (var breed in Model.Breeds)
+            {
+                <option value="@breed.Id" data-species-id="@breed.SpeciesId">@breed.Name</option>
+            }
+        </select>
+        <span asp-validation-for="BreedId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+</form>
+
+@section Scripts {
+    <script>
+        const speciesSelect = document.getElementById("SpeciesId");
+        const breedSelect = document.getElementById("BreedId");
+        const placeholder = breedSelect.options[0];
+        const allBreeds = Array.from(breedSelect.options).slice(1);
+
+        function filterBreeds(selectedBreedId) {
+            const matchingBreeds = allBreeds.filter(
+                option => option.dataset.speciesId === speciesSelect.value
+            );
+
+            breedSelect.replaceChildren(placeholder, ...matchingBreeds);
+            breedSelect.disabled = speciesSelect.value === "";
+
+            breedSelect.value = matchingBreeds.some(option => option.value === selectedBreedId)
+                ? selectedBreedId
+                : "";
+        }
+
+        filterBreeds(breedSelect.value);
+        speciesSelect.addEventListener("change", () => filterBreeds(""));
+    </script>
+}

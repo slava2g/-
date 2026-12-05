@@ -1,0 +1,49 @@
+@model FarmManagement.Models.VetRecordForm
+
+@{
+    var id = (int?)ViewData["VetId"];
+    var formAction = id.HasValue ? "Edit" : "Create";
+    var title = id.HasValue ? "Редагувати ветеринарний запис" : "Додати ветеринарний запис";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+<form asp-action="@formAction" asp-route-id="@id" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Target" class="form-label"></label>
+        <select asp-for="Target" asp-items="Model.Targets" class="form-select">
+            <option value="">Оберіть тварину або стадо</option>
+        </select>
+        <span asp-validation-for="Target" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="RecordDate" class="form-label"></label>
+        <input asp-for="RecordDate" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+        <span asp-validation-for="RecordDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Kind" class="form-label"></label>
+        <select asp-for="Kind" asp-items="Model.Kinds" class="form-select">
+            <option value="">Оберіть вид заходу</option>
+        </select>
+        <span asp-validation-for="Kind" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" rows="3" maxlength="300" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="NextDue" class="form-label"></label>
+        <input asp-for="NextDue" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+        <span asp-validation-for="NextDue" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+</form>

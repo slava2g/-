@@ -1,0 +1,75 @@
+@model FarmManagement.Models.EggJournal
+
+@{
+    ViewData["Title"] = "Збір яєць";
+    var limit = (int)(ViewData["Limit"] ?? 0);
+}
+
+<h1>Збір яєць</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Записати збір яєць</a>
+    <a asp-controller="Flocks" asp-action="Index" class="btn btn-outline-primary">Стада птиці</a>
+    @if (Model.FlockId is not null)
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary">Усі стада</a>
+    }
+</div>
+
+@if (Model.FlockName is not null)
+{
+    <h2 class="h5">Стадо: @Model.FlockName</h2>
+}
+
+@if (Model.Entries.Count == 0)
+{
+    <p>Записів про збір яєць ще немає.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Дата</th>
+                    <th scope="col">Стадо</th>
+                    <th scope="col" class="text-end">Зібрано, шт.</th>
+                    <th scope="col" class="text-end">Пошкоджено, шт.</th>
+                    <th scope="col" class="text-end">Придатних, шт.</th>
+                    <th scope="col">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr>
+                        <td>@entry.CollectedOn.ToString("dd.MM.yyyy")</td>
+                        <td>@entry.FlockName</td>
+                        <td class="text-end">@entry.EggsTotal</td>
+                        <td class="text-end">@entry.EggsBroken</td>
+                        <td class="text-end">@(entry.EggsTotal - entry.EggsBroken)</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@entry.Id"
+                               class="btn btn-sm btn-outline-primary">Редагувати</a>
+                            <form asp-action="Delete" asp-route-id="@entry.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Видалити цей запис про збір яєць?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="2">Разом на сторінці</th>
+                    <td class="text-end fw-bold">@Model.Entries.Sum(entry => entry.EggsTotal)</td>
+                    <td class="text-end fw-bold">@Model.Entries.Sum(entry => entry.EggsBroken)</td>
+                    <td class="text-end fw-bold">@Model.Entries.Sum(entry => entry.EggsTotal - entry.EggsBroken)</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p class="text-muted small">Показано останні записи (до @limit). Підсумки за період — у розділі «Звіти».</p>
+}

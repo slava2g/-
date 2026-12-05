@@ -1,0 +1,44 @@
+@model FarmManagement.Models.WoolForm
+
+@{
+    var id = (int?)ViewData["WoolId"];
+    var formAction = id.HasValue ? "Edit" : "Create";
+    var title = id.HasValue ? "Редагувати стрижку" : "Записати стрижку";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+@if (Model.Sheep.Count == 0)
+{
+    <p>Спочатку додайте вівцю до реєстру тварин.</p>
+    <a asp-controller="Animals" asp-action="Create" class="btn btn-primary">Додати тварину</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">До журналу</a>
+}
+else
+{
+    <form asp-action="@formAction" asp-route-id="@id" method="post" class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="AnimalId" class="form-label"></label>
+            <select asp-for="AnimalId" asp-items="Model.Sheep" class="form-select">
+                <option value="">Оберіть вівцю</option>
+            </select>
+            <span asp-validation-for="AnimalId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ShornOn" class="form-label"></label>
+            <input asp-for="ShornOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+            <span asp-validation-for="ShornOn" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="WeightKg" class="form-label"></label>
+            <input asp-for="WeightKg" inputmode="decimal" class="form-control" />
+            <span asp-validation-for="WeightKg" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Зберегти</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+    </form>
+}

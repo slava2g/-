@@ -1,0 +1,212 @@
+@model FarmManagement.Models.FarmReport
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Звіти";
+    var fromValue = Model.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var toValue = Model.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+<h1>Звіти</h1>
+
+<form asp-action="Index" method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-sm-auto">
+        <label for="from" class="form-label">Початкова дата</label>
+        <input id="from" name="from" type="date" value="@fromValue"
+               class="form-control" required />
+    </div>
+    <div class="col-sm-auto">
+        <label for="to" class="form-label">Кінцева дата</label>
+        <input id="to" name="to" type="date" value="@toValue"
+               class="form-control" required />
+    </div>
+    <div class="col-sm-auto">
+        <button type="submit" class="btn btn-primary">Сформувати звіт</button>
+    </div>
+</form>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-warning" role="alert">@Model.Error</div>
+}
+else
+{
+    <section class="mb-4">
+        <h2 class="h4">Надої за період</h2>
+
+        @if (Model.Milk.Count == 0)
+        {
+            <p>За вибраний період записів про надої немає.</p>
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Тварина</th>
+                        <th scope="col">Обсяг, л</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Milk)
+                    {
+                        <tr>
+                            <td>@row.Label</td>
+                            <td>@row.Total.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Разом</th>
+                        <td>@(Model.Milk.Sum(row => row.Total).ToString("0.00"))</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Вовна за період</h2>
+
+        @if (Model.Wool.Count == 0)
+        {
+            <p>За вибраний період записів про стрижку немає.</p>
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Вівця</th>
+                        <th scope="col">Вага вовни, кг</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Wool)
+                    {
+                        <tr>
+                            <td>@row.Label</td>
+                            <td>@row.Total.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Разом</th>
+                        <td>@(Model.Wool.Sum(row => row.Total).ToString("0.00"))</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Яйця за період</h2>
+
+        @if (Model.Eggs.Count == 0)
+        {
+            <p>За вибраний період записів про збір яєць немає.</p>
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Стадо</th>
+                        <th scope="col">Зібрано, шт.</th>
+                        <th scope="col">Пошкоджено, шт.</th>
+                        <th scope="col">Придатних, шт.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Eggs)
+                    {
+                        <tr>
+                            <td>@row.Flock</td>
+                            <td>@row.EggsTotal</td>
+                            <td>@row.EggsBroken</td>
+                            <td>@(row.EggsTotal - row.EggsBroken)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Разом</th>
+                        <td>@Model.Eggs.Sum(row => row.EggsTotal)</td>
+                        <td>@Model.Eggs.Sum(row => row.EggsBroken)</td>
+                        <td>@Model.Eggs.Sum(row => row.EggsTotal - row.EggsBroken)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Витрати кормів за період</h2>
+
+        @if (Model.Feed.Count == 0)
+        {
+            <p>За вибраний період записів про витрати кормів немає.</p>
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Корм</th>
+                        <th scope="col">Витрачено, кг</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Feed)
+                    {
+                        <tr>
+                            <td>@row.Label</td>
+                            <td>@row.Total.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Разом</th>
+                        <td>@(Model.Feed.Sum(row => row.Total).ToString("0.00"))</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+    </section>
+
+    <section>
+        <h2 class="h4">Залишки кормів на складі (на сьогодні)</h2>
+
+        @if (Model.Stock.Count == 0)
+        {
+            <p>Корми ще не додано до довідника.</p>
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Корм</th>
+                        <th scope="col">Закуплено, кг</th>
+                        <th scope="col">Витрачено, кг</th>
+                        <th scope="col">Залишок, кг</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Stock)
+                    {
+                        <tr>
+                            <td>@row.Feed</td>
+                            <td>@row.PurchasedKg.ToString("0.00")</td>
+                            <td>@row.UsedKg.ToString("0.00")</td>
+                            <td class="fw-bold">@row.BalanceKg.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}

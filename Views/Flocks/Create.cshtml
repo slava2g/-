@@ -1,0 +1,41 @@
+@model FarmManagement.Models.FlockForm
+
+@{
+    var id = (int?)ViewData["FlockId"];
+    var formAction = id.HasValue ? "Edit" : "Create";
+    var title = id.HasValue ? "Редагувати стадо" : "Додати стадо птиці";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+<form asp-action="@formAction" asp-route-id="@id" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BreedId" class="form-label"></label>
+        <select asp-for="BreedId" asp-items="Model.Breeds" class="form-select">
+            <option value="">Оберіть породу</option>
+        </select>
+        <span asp-validation-for="BreedId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BirdsCount" class="form-label"></label>
+        <input asp-for="BirdsCount" type="number" min="1" class="form-control" />
+        <span asp-validation-for="BirdsCount" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PlacedOn" class="form-label"></label>
+        <input asp-for="PlacedOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+        <span asp-validation-for="PlacedOn" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+</form>

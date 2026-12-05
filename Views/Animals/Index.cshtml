@@ -1,0 +1,91 @@
+@model IReadOnlyList<FarmManagement.Models.AnimalListItem>
+
+@{
+    ViewData["Title"] = "Тварини";
+    var search = ViewData["Search"] as string ?? string.Empty;
+    var species = ViewData["Species"] as string ?? string.Empty;
+
+    var speciesNames = ViewData["SpeciesFilters"] as List<string> ?? [];
+    var filters = new List<(string Value, string Label)> { ("", "Усі") };
+    filters.AddRange(speciesNames.Select(name => (name, name)));
+}
+
+<h1>Тварини</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Додати тварину</a>
+</p>
+
+<nav class="nav nav-pills gap-2 mb-3" aria-label="Фільтр за видом тварини">
+    @foreach (var filter in filters)
+    {
+        var active = filter.Value == species;
+        <a asp-action="Index"
+           asp-route-species="@filter.Value"
+           asp-route-search="@search"
+           class="nav-link @(active ? "active" : "")"
+           aria-current="@(active ? "page" : null)">
+            @filter.Label
+        </a>
+    }
+</nav>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <input type="hidden" name="species" value="@species" />
+
+    <label for="search" class="form-label">Номер бирки або кличка</label>
+    <div class="d-flex gap-2">
+        <input id="search" name="search" value="@search" class="form-control" />
+        <button type="submit" class="btn btn-outline-primary">Знайти</button>
+        <a asp-action="Index" asp-route-species="@species"
+           class="btn btn-outline-secondary">Скинути пошук</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p>За вибраними умовами тварин не знайдено.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Номер бирки</th>
+                    <th scope="col">Кличка</th>
+                    <th scope="col">Дата народження</th>
+                    <th scope="col">Вид</th>
+                    <th scope="col">Порода</th>
+                    <th scope="col">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var animal in Model)
+                {
+                    <tr>
+                        <td>@animal.EarTag</td>
+                        <td>@animal.Name</td>
+                        <td>@animal.BirthDate.ToString("dd.MM.yyyy")</td>
+                        <td>@animal.SpeciesName</td>
+                        <td>@animal.BreedName</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@animal.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                Редагувати
+                            </a>
+
+                            <form asp-action="Delete" asp-route-id="@animal.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Видалити цю тварину?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Видалити
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

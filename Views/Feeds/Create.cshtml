@@ -1,0 +1,35 @@
+@model FarmManagement.Models.FeedUsageForm
+
+@{
+    var id = (int?)ViewData["UsageId"];
+    var formAction = id.HasValue ? "Edit" : "Create";
+    var title = id.HasValue ? "Редагувати витрату корму" : "Записати витрату корму";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+<form asp-action="@formAction" asp-route-id="@id" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="FeedId" class="form-label">Корм</label>
+        <select asp-for="FeedId" asp-items="Model.Feeds" class="form-select">
+            <option value="">Оберіть корм</option>
+        </select>
+        <span asp-validation-for="FeedId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UsedOn" class="form-label">Дата</label>
+        <input asp-for="UsedOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+        <span asp-validation-for="UsedOn" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Kilograms" class="form-label">Витрачено, кг</label>
+        <input asp-for="Kilograms" inputmode="decimal" class="form-control" />
+        <span asp-validation-for="Kilograms" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+</form>

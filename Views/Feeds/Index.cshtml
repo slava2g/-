@@ -1,0 +1,178 @@
+@model FarmManagement.Models.FeedsPage
+
+@{
+    ViewData["Title"] = "Корми";
+    var usageLimit = (int)(ViewData["UsageLimit"] ?? 0);
+    var purchaseLimit = (int)(ViewData["PurchaseLimit"] ?? 0);
+}
+
+<h1>Корми</h1>
+
+<section class="mb-5">
+    <h2 class="h4">Довідник кормів</h2>
+
+    @if (TempData["FeedError"] is string error)
+    {
+        <div class="alert alert-warning" role="alert">@error</div>
+    }
+
+    <form asp-action="AddFeed" method="post" class="mb-3">
+        <label for="feed-name" class="form-label">Назва корму</label>
+        <div class="d-flex gap-2 col-md-6">
+            <input id="feed-name" name="name" class="form-control" maxlength="100" required />
+            <button type="submit" class="btn btn-outline-primary text-nowrap">Додати корм</button>
+        </div>
+    </form>
+
+    @if (Model.Feeds.Count > 0)
+    {
+        <ul class="list-unstyled">
+            @foreach (var feed in Model.Feeds)
+            {
+                <li class="mb-1">
+                    @feed.Name
+                    <form asp-action="DeleteFeed" asp-route-id="@feed.Id"
+                          method="post" class="d-inline ms-2"
+                          onsubmit="return confirm('Видалити цей корм із довідника?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger py-0">Видалити</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<section class="mb-5">
+    <h2 class="h4">Залишки на складі</h2>
+
+    @if (Model.Balance.Count == 0)
+    {
+        <p>Спочатку додайте корми до довідника.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Корм</th>
+                        <th scope="col" class="text-end">Закуплено, кг</th>
+                        <th scope="col" class="text-end">Витрачено, кг</th>
+                        <th scope="col" class="text-end">Залишок, кг</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Balance)
+                    {
+                        <tr>
+                            <td>@row.Name</td>
+                            <td class="text-end">@row.PurchasedKg.ToString("0.00")</td>
+                            <td class="text-end">@row.UsedKg.ToString("0.00")</td>
+                            <td class="text-end fw-bold">@row.BalanceKg.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="mb-5">
+    <h2 class="h4">Закупівлі кормів</h2>
+
+    @if (Model.Feeds.Count > 0)
+    {
+        <p><a asp-action="CreatePurchase" class="btn btn-primary">Записати закупівлю</a></p>
+    }
+
+    @if (Model.Purchases.Count == 0)
+    {
+        <p>Закупівель кормів ще немає.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Корм</th>
+                        <th scope="col" class="text-end">Кількість, кг</th>
+                        <th scope="col" class="text-end">Вартість, грн</th>
+                        <th scope="col">Дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Purchases)
+                    {
+                        <tr>
+                            <td>@entry.PurchasedOn.ToString("dd.MM.yyyy")</td>
+                            <td>@entry.FeedName</td>
+                            <td class="text-end">@entry.Kilograms.ToString("0.00")</td>
+                            <td class="text-end">@entry.Cost.ToString("0.00")</td>
+                            <td class="text-nowrap">
+                                <a asp-action="EditPurchase" asp-route-id="@entry.Id"
+                                   class="btn btn-sm btn-outline-primary">Редагувати</a>
+                                <form asp-action="DeletePurchase" asp-route-id="@entry.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Видалити цю закупівлю?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small">Показано останні записи (до @purchaseLimit).</p>
+    }
+</section>
+
+<section>
+    <h2 class="h4">Журнал витрат кормів</h2>
+
+    @if (Model.Feeds.Count > 0)
+    {
+        <p><a asp-action="Create" class="btn btn-primary">Записати витрату</a></p>
+    }
+
+    @if (Model.Usage.Count == 0)
+    {
+        <p>У журналі ще немає записів про витрати кормів.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Корм</th>
+                        <th scope="col" class="text-end">Витрачено, кг</th>
+                        <th scope="col">Дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Usage)
+                    {
+                        <tr>
+                            <td>@entry.UsedOn.ToString("dd.MM.yyyy")</td>
+                            <td>@entry.FeedName</td>
+                            <td class="text-end">@entry.Kilograms.ToString("0.00")</td>
+                            <td class="text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@entry.Id"
+                                   class="btn btn-sm btn-outline-primary">Редагувати</a>
+                                <form asp-action="Delete" asp-route-id="@entry.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Видалити цей запис про витрату?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small">Показано останні записи (до @usageLimit).</p>
+    }
+</section>

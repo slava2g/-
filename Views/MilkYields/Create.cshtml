@@ -1,0 +1,35 @@
+@model FarmManagement.Models.MilkYieldForm
+
+@{
+    var id = (int?)ViewData["MilkYieldId"];
+    var formAction = id.HasValue ? "Edit" : "Create";
+    var title = id.HasValue ? "Редагувати надій" : "Додати надій";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+<form asp-action="@formAction" asp-route-id="@id" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="AnimalId" class="form-label">Тварина</label>
+        <select asp-for="AnimalId" asp-items="Model.Animals" class="form-select">
+            <option value="">Оберіть тварину</option>
+        </select>
+        <span asp-validation-for="AnimalId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MilkDate" class="form-label">Дата надою</label>
+        <input asp-for="MilkDate" type="date" class="form-control" />
+        <span asp-validation-for="MilkDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Liters" class="form-label">Обсяг, л</label>
+        <input asp-for="Liters" inputmode="decimal" class="form-control" />
+        <span asp-validation-for="Liters" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+</form>

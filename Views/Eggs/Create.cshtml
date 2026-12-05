@@ -1,0 +1,50 @@
+@model FarmManagement.Models.EggForm
+
+@{
+    var id = (int?)ViewData["EggId"];
+    var formAction = id.HasValue ? "Edit" : "Create";
+    var title = id.HasValue ? "Редагувати запис про збір яєць" : "Записати збір яєць";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+
+@if (Model.Flocks.Count == 0)
+{
+    <p>Спочатку додайте стадо птиці.</p>
+    <a asp-controller="Flocks" asp-action="Create" class="btn btn-primary">Додати стадо</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">До журналу</a>
+}
+else
+{
+    <form asp-action="@formAction" asp-route-id="@id" method="post" class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="FlockId" class="form-label"></label>
+            <select asp-for="FlockId" asp-items="Model.Flocks" class="form-select">
+                <option value="">Оберіть стадо</option>
+            </select>
+            <span asp-validation-for="FlockId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CollectedOn" class="form-label"></label>
+            <input asp-for="CollectedOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+            <span asp-validation-for="CollectedOn" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="EggsTotal" class="form-label"></label>
+            <input asp-for="EggsTotal" type="number" min="0" class="form-control" />
+            <span asp-validation-for="EggsTotal" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="EggsBroken" class="form-label"></label>
+            <input asp-for="EggsBroken" type="number" min="0" class="form-control" />
+            <span asp-validation-for="EggsBroken" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Зберегти</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+    </form>
+}

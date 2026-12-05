@@ -1,0 +1,69 @@
+@model IReadOnlyList<FarmManagement.Models.VetRecordItem>
+
+@{
+    ViewData["Title"] = "Ветеринарія";
+    var limit = (int)(ViewData["Limit"] ?? 0);
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<h1>Ветеринарні записи</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Додати запис</a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p>Ветеринарних записів ще немає.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Дата</th>
+                    <th scope="col">Тварина / стадо</th>
+                    <th scope="col">Захід</th>
+                    <th scope="col">Опис</th>
+                    <th scope="col">Наступний захід</th>
+                    <th scope="col">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in Model)
+                {
+                    <tr>
+                        <td>@record.RecordDate.ToString("dd.MM.yyyy")</td>
+                        <td>@record.Target</td>
+                        <td>@record.Kind</td>
+                        <td>@record.Description</td>
+                        <td>
+                            @if (record.NextDue is { } due)
+                            {
+                                var overdue = due < today;
+                                <span class="@(overdue ? "text-danger fw-bold" : "")">
+                                    @due.ToString("dd.MM.yyyy")@(overdue ? " (прострочено)" : "")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@record.Id"
+                               class="btn btn-sm btn-outline-primary">Редагувати</a>
+                            <form asp-action="Delete" asp-route-id="@record.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Видалити цей ветеринарний запис?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted small">Показано останні записи (до @limit).</p>
+}
